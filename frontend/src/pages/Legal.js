@@ -4,25 +4,19 @@ import { Reveal } from "@/components/motion";
 import { usePageMeta } from "@/lib/seo";
 import { SITE } from "@/data/platforms";
 
-const DRAFT_BANNER = (
-  <div role="note" className="flex items-start gap-3 rounded-lg border border-teal/35 bg-cloud px-5 py-4 text-[13px] font-medium leading-relaxed text-navy">
-    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" />
-    <span>
-      Draft — pending legal review. This page is a working draft structured for Canadian requirements and does not
-      constitute legal advice or a finalized policy.
-    </span>
-  </div>
+const LAST_UPDATED = (
+  <p className="text-[13px] font-medium text-graphite">Last updated: December 16, 2026</p>
 );
 
 const PAGES = {
   privacy: {
     title: "Privacy Policy",
-    meta: "Draft privacy policy for domusgrex.ltd — structured for PIPEDA, applicable provincial laws and CASL.",
+    meta: "Privacy policy for domusgrex.ltd — how we handle personal information under PIPEDA, applicable provincial laws and CASL.",
     sections: [
       {
         h: "Who we are",
         body: [
-          `domusgrex.ltd is a Canadian multi-platform technology, media and business solutions company. This draft policy explains how the corporate website and its blog handle personal information. Each domusgrex.ltd platform maintains its own privacy practices, published with that platform.`,
+          `domusgrex.ltd is a Canadian multi-platform technology, media and business solutions company. This policy explains how the corporate website and its blog handle personal information. Each domusgrex.ltd platform maintains its own privacy practices, published with that platform.`,
         ],
       },
       {
@@ -63,7 +57,7 @@ const PAGES = {
   },
   terms: {
     title: "Terms of Use",
-    meta: "Draft terms of use for the domusgrex.ltd corporate website.",
+    meta: "Terms of use for the domusgrex.ltd corporate website and blog.",
     sections: [
       {
         h: "The website",
@@ -92,7 +86,7 @@ const PAGES = {
       {
         h: "Liability",
         body: [
-          "This website is provided “as is”. Statements about platforms in development or planned describe intent, not availability. Finalized terms will be published after legal review.",
+          "This website is provided “as is”. Statements about platforms in development or planned describe intent, not availability. We may update these terms; the date at the top of this page shows the latest version.",
         ],
       },
     ],
@@ -135,7 +129,7 @@ export default function LegalPage({ page }) {
           <Reveal>
             <p className="eyebrow">Legal</p>
             <h1 className="display-sm mt-4">{content.title}</h1>
-            <div className="mt-7">{DRAFT_BANNER}</div>
+            <div className="mt-7">{LAST_UPDATED}</div>
           </Reveal>
         </div>
       </section>

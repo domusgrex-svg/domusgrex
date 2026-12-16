@@ -96,7 +96,7 @@ export default function Footer() {
               </li>
             </ul>
             <p className="mt-6 max-w-[26ch] text-xs leading-relaxed text-white/65">
-              Legal pages are drafts pending legal review. Social links will appear here as official channels are maintained.
+              Social links will appear here as official channels are maintained.
             </p>
           </nav>
         </div>
