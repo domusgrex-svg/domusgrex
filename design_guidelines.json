@@ -1,0 +1,118 @@
+{
+  "theme": "light",
+  "typography": {
+    "headings": {
+      "family": "Outfit",
+      "weights": ["600", "700"],
+      "tracking": "tight",
+      "strategy": "Large, confident, and clean. Kinetic masked line-by-line reveals for hero H1."
+    },
+    "body": {
+      "family": "DM Sans",
+      "weights": ["400", "500"],
+      "strategy": "Highly legible, professional, neutral."
+    },
+    "eyebrows": {
+      "family": "Outfit",
+      "weight": "700",
+      "transform": "uppercase",
+      "tracking": "0.08em",
+      "strategy": "Used to introduce sections or badges with authority. Often colored with Navy or Teal."
+    }
+  },
+  "colors": {
+    "primary": "#002D5B",
+    "primary_dark": "#012C43",
+    "neutral_dark": "#595C5E",
+    "accent_teal": "#2092A0",
+    "accent_deep_teal": "#006274",
+    "accent_aqua": "#6CC4D2",
+    "accent_cyan": "#0187A6",
+    "bg_mist": "#F5F6F9",
+    "bg_cloud": "#EEF1F6",
+    "bg_fog": "#D0DCE4",
+    "white": "#FFFFFF",
+    "signature_gradient": "linear-gradient(135deg, #002D5B 0%, #006274 60%, #6CC4D2 100%)",
+    "strategy": "STRICT adherence to this exact palette. Use Mist White, Cloud, and White for airy backgrounds. Navy and Teal for typography and active states. Use the signature gradient sparingly as an accent.",
+    "forbidden_colors": ["purple", "any emoji color palette"]
+  },
+  "visual_enhancers": {
+    "shapes": "Large soft curves and diagonal sweeps. Abstract navy-to-cyan swoosh forms.",
+    "borders": "8px to 12px radius. Architectural glass-and-steel aesthetic.",
+    "shadows": "Subtle navy-tinted shadows, e.g., shadow-[0_8px_30px_rgba(0,45,91,0.08)].",
+    "textures": "Light airy backgrounds, structural geometric shapes, sweeping forms."
+  },
+  "components": {
+    "buttons": "Rounded (8-12px) or pill-shaped. Crisp hover states with subtle lift and shadow. Colors from the Teal/Navy scale.",
+    "cards": "Bento grid aligned layouts. Mist or White backgrounds with subtle border or shadow. Must be perfectly aligned structurally.",
+    "inputs": "Clean, high-contrast, accessible. 8-12px radius. Use shadcn customizable forms.",
+    "navigation": "Glassmorphism with backdrop blur (e.g. backdrop-blur-xl bg-white/70), sticky on scroll. Must not be fully transparent to maintain legibility."
+  },
+  "layouts": {
+    "spacing": "Generous spacing. Use p-12 to p-24 for main container sections to ensure corporate-calm breathing room.",
+    "hero": "Large kinetic hero, masked line-by-line reveal, subtle parallax/3D moment. Ensure clear visibility of text over abstract architecture.",
+    "bento_grid": "Strict alignment (SaaSFrame style). Asymmetric but highly structured. Base gap 16px to 24px. Hierarchy defined by column spans.",
+    "marquee": "One slow editorial marquee using react-fast-marquee. Low contrast structural background with Navy or Teal text/logos."
+  },
+  "motion": {
+    "libraries": ["framer-motion", "lenis"],
+    "hero": "Masked line-by-line reveal for H1 using Framer Motion.",
+    "scroll": "Smooth momentum scrolling with Lenis. Framer-motion scroll reveals (slow fade and subtle translate-y up).",
+    "interactions": "Premium purposeful motion on hover (scale 1.02, navy shadow lift)."
+  },
+  "accessibility": {
+    "contrast": "Ensure navy/teal text on mist/cloud backgrounds meets APCA/WCAG standards.",
+    "motion": "Respect prefers-reduced-motion.",
+    "testing": "All interactive elements MUST include data-testid attribute in kebab-case (e.g., data-testid='contact-submit-button')."
+  },
+  "media": {
+    "icons": "lucide-react only. NEVER use emojis.",
+    "images": {
+      "strategy": "Architecture, glass facades, abstract curves. No generic stock photos.",
+      "urls": [
+        {
+          "url": "https://images.unsplash.com/photo-1584257354413-32f8603c40fe",
+          "category": "hero_background",
+          "description": "Glass building reflecting sky, perfect for structural backdrops"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1518005135182-62fd125ae47f",
+          "category": "abstract_architecture",
+          "description": "Low angle sweeping curve building, ideal for bento grid cards or section breaks"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1585854467604-cf2080ccef31",
+          "category": "abstract_background",
+          "description": "Wavy blue and white abstract architecture for aesthetic texture"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1789386932786-c778ad0674c6",
+          "category": "team_collaboration",
+          "description": "People collaborating in a modern glass office, useful for 'About' or 'Contact'"
+        }
+      ]
+    },
+    "logos": "User-supplied logo (DOMUS GREX wordmark) MUST be used unaltered on light backgrounds."
+  },
+  "3d_libraries": {
+    "strategy": "Subtle parallax/3D hero moment. Use Framer Motion 3D or react-spring-parallax for layered depth, keeping the UI fast and highly corporate."
+  },
+  "instructions_to_main_agent": [
+    "Implement Lenis for smooth momentum scrolling.",
+    "Build a kinetic hero using Framer Motion featuring a masked line-by-line text reveal.",
+    "Implement a protected admin dashboard for viewing contact form enquiries.",
+    "Ensure all Bento Grids are strictly aligned and mathematically precise.",
+    "Configure Tailwind with Outfit for headings and DM Sans for body.",
+    "Apply the exact color hex codes provided in the palette, strictly avoiding forbidden colors like purple.",
+    "Add 'data-testid' to all interactive elements without exception.",
+    "Use ONLY standard Lucide icons; never use emoji characters."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not apply universal `transition: all`. Target specific properties.",
+    "Do not center align `.App`.",
+    "Ensure generous padding (`p-12`, `p-24`) to avoid cramped layouts.",
+    "Use `sonner` for toast notifications.",
+    "Avoid standard Vercel/Stripe looks—strive for a unique, premium architectural corporate layout.",
+    "Never use fully transparent nav backgrounds over scrolling content (use glassmorphism or solid fills)."
+  ]
+}

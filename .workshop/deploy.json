@@ -1,0 +1,13 @@
+{
+  "backend": {
+    "root": ".",
+    "entry": "backend.server:app",
+    "runner": "uvicorn"
+  },
+  "frontend": {
+    "root": "frontend",
+    "dist": "dist",
+    "install": "npm ci --legacy-peer-deps",
+    "build": "npm run build"
+  }
+}

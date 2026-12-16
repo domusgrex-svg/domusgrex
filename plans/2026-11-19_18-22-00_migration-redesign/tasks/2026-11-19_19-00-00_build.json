@@ -1,0 +1,32 @@
+[
+  {
+    "content": "[build-1] self — Extract safely, inspect source guidelines and establish Git baseline",
+    "id": "1",
+    "status": "completed"
+  },
+  {
+    "content": "[build-2] delegate — Redesign public React website and migrate frontend build to Vite",
+    "id": "2",
+    "status": "completed"
+  },
+  {
+    "content": "[build-3] delegate — Implement managed Postgres persistence, Neon Auth proxy and backend tests",
+    "id": "3",
+    "status": "completed"
+  },
+  {
+    "content": "[build-4] self — Integrate startup, admin client, production configuration and data-import preparation",
+    "id": "4",
+    "status": "completed"
+  },
+  {
+    "content": "[verify-1] delegate — Review security/correctness and verify production workflows",
+    "id": "5",
+    "status": "completed"
+  },
+  {
+    "content": "[verify-2] self — Resolve findings, run browser checks and deliver tested preview",
+    "id": "6",
+    "status": "completed"
+  }
+]
