@@ -83,6 +83,7 @@ h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); line-height: 1.08; letter-spacing: -
 .site-foot a:hover { color: #fff; }
 .site-foot p a { color: #fff; }
 .foot-legal { border-top: 1px solid rgba(255, 255, 255, .15); margin-top: 32px; padding-top: 18px; font-size: 13px; }
-@media (max-width: 820px) { .foot-grid { grid-template-columns: 1fr 1fr; } .head-inner { padding: 8px 0; } }
+@media (max-width: 820px) { .foot-grid { grid-template-columns: 1fr 1fr; } .head-inner { padding-top: 10px; padding-bottom: 6px; gap: 6px; }
+  .site-head nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; margin: 0 -12px; padding: 0 2px; } .site-head nav a { white-space: nowrap; } }
 @media (max-width: 520px) { .foot-grid { grid-template-columns: 1fr; } body { font-size: 16.5px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

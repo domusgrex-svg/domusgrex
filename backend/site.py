@@ -453,7 +453,7 @@ def _doc(path: str, meta: dict, body: str, og_type="website", jsonld: list | Non
 <meta name="theme-color" content="#002D5B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {head_tags(path, meta, indexable, og_type=og_type, extra=chr(10).join(extra))}
-<link rel="stylesheet" href="/site/blog.css?v=1">
+<link rel="stylesheet" href="/site/blog.css?v=2">
 {CONSENT_SCRIPT}
 </head>
 <body>
