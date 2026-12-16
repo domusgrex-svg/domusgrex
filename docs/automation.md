@@ -2,7 +2,7 @@
 
 | What | Where it runs | When | Result |
 |---|---|---|---|
-| **Daily article** | Claude Code cloud scheduled task "domusgrex.ltd daily SEO article" | Every day, 07:15 America/Toronto | Writes the next "To write" row of `marketing/seo/30-day-content-plan.md` as `content/blog/<slug>.md`, runs the content tests, commits and pushes to `main` |
+| **Daily article** | Claude Code cloud scheduled task "domusgrex.ltd daily SEO article" (`trig_014qGMyUJoTU1ZcKYhrfdV87`, Sonnet 5.5, no connectors) | Every day, 07:15 America/Toronto | Writes the next "To write" row of `marketing/seo/30-day-content-plan.md` as `content/blog/<slug>.md`, runs the content tests, commits and pushes to `main` |
 | **Deploy** | GitHub Actions `deploy.yml` | Every push to `main` (not for reports/docs-only changes) | Server-side tests, then build and restart on the VPS; refreshes page snapshots |
 | **SEO daily report** | GitHub Actions `seo-daily.yml` | Every day, 14:30 UTC (09:30 Toronto) | Crawls the live site, checks every link, pulls Search Console data (once `GSC_KEY_JSON` is set), commits `marketing/seo/reports/<date>.md` + `kpi-log.csv` |
 | **Database backup** | `backup` container on the VPS | Every 24 h | `/opt/domusgrex/deploy/backups`, 14 days kept |
