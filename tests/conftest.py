@@ -1,9 +1,9 @@
 """Shared fixtures.
 
 Tests run against real implementations: a real SQLAlchemy engine over in-memory
-SQLite (isolated per test through ``StaticPool``) and a real resolver object
-that implements the managed-session protocol. Nothing reaches the live Neon
-database and no application behaviour is stubbed out.
+SQLite (isolated per test through ``StaticPool``) and a resolver object
+that implements the session-resolver protocol (the built-in sign-in itself is
+covered end to end in test_local_auth.py).
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
-from backend.auth import SessionUser
+from backend.auth import SESSION_COOKIE, SessionUser
 from backend.db import Database
 from backend.models import AdminAccess, ContactSubmission
 from backend.settings import Settings
@@ -42,7 +42,7 @@ class SessionOverrides:
         self.calls += 1
         if self.unavailable:
             raise AuthUnavailable("simulated outage")
-        cookie = request.cookies.get("neon-auth.session_token")
+        cookie = request.cookies.get(SESSION_COOKIE)
         if not cookie:
             return None
         return self.sessions.get(cookie.split(".")[0])
@@ -101,7 +101,7 @@ class AppHarness:
         # Cookie values are "token.signature"; keep the token part dot-free.
         token = token or f"session-{len(self.resolver.sessions) + 1}"
         self.resolver.register(token, SessionUser(id=user_id, email=email, name=name))
-        self.client.cookies.set("neon-auth.session_token", f"{token}.signed")
+        self.client.cookies.set(SESSION_COOKIE, f"{token}.signed")
         return token
 
     def logout(self) -> None:

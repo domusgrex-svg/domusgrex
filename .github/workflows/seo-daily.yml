@@ -1,0 +1,44 @@
+name: SEO daily report
+
+# Runs in GitHub's cloud every day, whether or not any computer of ours is on.
+# Crawls the live site (sitemap, every page, every link), pulls Search Console numbers when GSC_KEY_JSON is set,
+# writes marketing/seo/reports/<date>.md + kpi-log.csv and commits them (see marketing/seo/kpi-checklist.md).
+# A red run means the report found something to fix (broken link, page error, post missing from the sitemap).
+on:
+  schedule:
+    - cron: "30 14 * * *" # 14:30 UTC = 09:30 Toronto, after the day's article has deployed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-daily
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Search Console key (optional secret GSC_KEY_JSON)
+        env:
+          GSC_KEY_JSON: ${{ secrets.GSC_KEY_JSON }}
+        run: |
+          if [ -n "$GSC_KEY_JSON" ]; then
+            printf '%s' "$GSC_KEY_JSON" > "$RUNNER_TEMP/gsc-key.json"
+            echo "GSC_KEY_FILE=$RUNNER_TEMP/gsc-key.json" >> "$GITHUB_ENV"
+          fi
+      - name: Run the monitor and commit the report
+        env:
+          GSC_SITE: ${{ vars.GSC_SITE }}
+        run: |
+          git config user.name "domusgrex-seo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -n "$GSC_SITE" ] || unset GSC_SITE
+          for i in 1 2 3; do git pull --rebase --quiet && break; sleep 5; done
+          node scripts/seo-daily.mjs --commit

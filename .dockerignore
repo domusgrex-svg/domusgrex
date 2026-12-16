@@ -1,0 +1,17 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.workshop
+plans
+memory
+test_reports
+docs
+deploy
+scripts
+marketing/seo/reports
+marketing/seo/kpi-log.csv
+frontend/node_modules
+frontend/dist
+.env*

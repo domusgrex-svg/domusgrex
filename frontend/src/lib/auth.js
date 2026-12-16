@@ -1,6 +1,23 @@
-import { createAuthClient } from "@neondatabase/neon-js/auth";
+// Built-in admin sign-in (backend/local_auth.py): an HttpOnly session cookie set by the server.
 
-export const authClient = createAuthClient(`${window.location.origin}/api/neon-auth`);
+async function postJSON(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(responseErrorMessage(data, `Request failed (HTTP ${response.status}).`));
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+export const signIn = (email, password) => postJSON("/api/auth/login", { email, password });
+export const signOut = () => postJSON("/api/auth/logout");
 
 export function responseErrorMessage(data, fallback) {
   if (typeof data?.detail === "string" && data.detail.trim()) return data.detail;

@@ -1,0 +1,9 @@
+# Imported by the grexplayz Caddyfile (import /etc/caddy/sites/*.caddy). Copied to /opt/caddy-sites by scripts/deploy-vps.sh.
+domusgrex.ltd {
+	encode zstd gzip
+	reverse_proxy domusgrex-app:8000
+}
+
+www.domusgrex.ltd {
+	redir https://domusgrex.ltd{uri} permanent
+}

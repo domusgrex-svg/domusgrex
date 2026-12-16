@@ -9,6 +9,7 @@ import { PlatformMark, StatusBadge } from "@/components/StatusBadge";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/platforms", label: "Our Platforms" },
+  { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];

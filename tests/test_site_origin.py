@@ -1,8 +1,7 @@
-"""Acceptance tests for the project preview origin.
+"""Acceptance tests for the public site origin (SITE_URL, default https://domusgrex.ltd).
 
-Regression for the pre-fix behaviour where ``load_settings`` carried the project
-preview origin but the origin validator did not, so a real form submitted from
-``https://<project>.preview.workshop.ai`` was rejected with 403.
+Forms posted from the live site (and its www host) are accepted; lookalike hosts,
+the retired Workshop preview host and cross-site initiators are rejected.
 
 Everything runs through the real application and a real (isolated, in-memory
 SQLite) database; nothing reaches the live database.
@@ -19,11 +18,11 @@ from fastapi.testclient import TestClient
 from backend.app import create_app
 from backend.db import Database
 from backend.models import ContactSubmission
-from backend.settings import PROJECT_PREVIEW_ORIGIN, Settings, load_settings
+from backend.settings import Settings, load_settings
 from tests.conftest import CONTACT_PAYLOAD
 
-PREVIEW_ORIGIN = PROJECT_PREVIEW_ORIGIN
-OTHER_PROJECT_PREVIEW = "https://9f2c1a7b.preview.workshop.ai"
+PREVIEW_ORIGIN = "https://domusgrex.ltd"
+OTHER_PROJECT_PREVIEW = "https://4bfad9d5.preview.workshop.ai"
 
 
 def _started(seconds_ago: float = 10.0) -> str:
@@ -39,7 +38,7 @@ def preview_settings(monkeypatch, tmp_path) -> Settings:
     """Settings produced by ``load_settings`` (no env overrides for origins)."""
     # Hermetic: no extra trusted origins and no custom domain steering trust.
     monkeypatch.delenv("TRUSTED_ORIGINS", raising=False)
-    monkeypatch.setenv("WORKSHOP_CUSTOM_DOMAIN", "")
+    monkeypatch.delenv("SITE_URL", raising=False)
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "index.html").write_text("<!doctype html><div id=root></div>", encoding="utf-8")
@@ -71,7 +70,7 @@ def _submissions(database: Database) -> list[ContactSubmission]:
         return session.query(ContactSubmission).order_by(ContactSubmission.created_at).all()
 
 
-def test_load_settings_trusts_project_preview_origin_by_default(preview_settings: Settings):
+def test_load_settings_trusts_site_origin_by_default(preview_settings: Settings):
     assert PREVIEW_ORIGIN in preview_settings.trusted_origins
 
     from backend.security import is_trusted_origin
@@ -112,16 +111,16 @@ def test_preview_origin_with_referer_only_is_accepted(preview_client: TestClient
     [
         "https://evil.example",
         # Lookalike that merely embeds the trusted host.
-        "https://evil.example/4bfad9d5.preview.workshop.ai",
+        "https://evil.example/domusgrex.ltd",
         # Suffix / prefix padding around the trusted host.
-        "https://4bfad9d5.preview.workshop.ai.evil.example",
-        "https://4bfad9d5-preview.workshop.ai",
-        "https://x4bfad9d5.preview.workshop.ai",
-        "https://preview.workshop.ai",
+        "https://domusgrex.ltd.evil.example",
+        "https://domusgrex-ltd.example",
+        "https://xdomusgrex.ltd",
+        "https://ltd",
         # Userinfo trick: the real host is behind an ``@``.
-        "https://4bfad9d5.preview.workshop.ai@evil.example",
+        "https://domusgrex.ltd@evil.example",
         # Lookalike TLD.
-        "https://4bfad9d5.preview.workshop.ai.evil",
+        "https://domusgrex.ltd.evil",
     ],
 )
 def test_hostile_origins_are_rejected(
@@ -137,7 +136,7 @@ def test_hostile_origins_are_rejected(
     assert _submissions(preview_database) == []
 
 
-def test_unrelated_project_preview_origin_is_rejected(
+def test_retired_workshop_preview_origin_is_rejected(
     preview_client: TestClient, preview_database: Database
 ):
     response = preview_client.post(
@@ -161,3 +160,9 @@ def test_cross_site_fetch_from_trusted_origin_is_rejected(
     assert response.status_code == 403
     assert response.json()["detail"] == "Cross-site request rejected."
     assert _submissions(preview_database) == []
+
+
+def test_www_host_is_trusted(preview_settings: Settings):
+    from backend.security import is_trusted_origin
+
+    assert is_trusted_origin("https://www.domusgrex.ltd", preview_settings) is True

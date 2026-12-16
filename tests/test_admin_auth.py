@@ -56,7 +56,7 @@ def test_allowlisted_admin_gets_session_user_shape(client, harness):
 
 
 def test_unknown_cookie_is_not_authenticated(client, harness):
-    client.cookies.set("neon-auth.session_token", "not-a-known-session.sig")
+    client.cookies.set("dg_session", "not-a-known-session.sig")
     assert client.get("/api/auth/me").status_code == 401
 
 

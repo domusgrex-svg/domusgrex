@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LogOut, RefreshCw } from "lucide-react";
 import { INQUIRY_CATEGORIES, PLATFORMS } from "@/data/platforms";
-import { authClient, authErrorMessage, fetchAdminSubmissions, fetchCurrentAdmin } from "@/lib/auth";
+import { authErrorMessage, fetchAdminSubmissions, fetchCurrentAdmin, signOut } from "@/lib/auth";
 import { usePageMeta } from "@/lib/seo";
 
 const categoryLabel = (v) => INQUIRY_CATEGORIES.find((c) => c.value === v)?.label || v;
@@ -49,8 +49,7 @@ export default function AdminDashboard() {
 
   const logout = async () => {
     try {
-      const result = await authClient.signOut();
-      if (result?.error) throw result.error;
+      await signOut();
       navigate("/admin/login", { replace: true });
     } catch (err) {
       setError(authErrorMessage(err, "Could not sign out. Please try again."));

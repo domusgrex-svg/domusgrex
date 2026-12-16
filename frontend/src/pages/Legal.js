@@ -22,7 +22,7 @@ const PAGES = {
       {
         h: "Who we are",
         body: [
-          `domusgrex.ltd is a Canadian multi-platform technology, media and business solutions company. This draft policy explains how the corporate website handles personal information. Each domusgrex.ltd platform maintains its own privacy practices, published with that platform.`,
+          `domusgrex.ltd is a Canadian multi-platform technology, media and business solutions company. This draft policy explains how the corporate website and its blog handle personal information. Each domusgrex.ltd platform maintains its own privacy practices, published with that platform.`,
         ],
       },
       {
@@ -36,6 +36,15 @@ const PAGES = {
         h: "How we use it",
         body: [
           "We use submitted information to respond to your inquiry, route platform support requests to the appropriate platform team, and protect the contact form from spam and abuse. Electronic messages are handled with CASL requirements in mind; you can withdraw consent at any time by contacting us.",
+        ],
+      },
+      {
+        h: "Cookies and advertising",
+        body: [
+          "Our website and blog show ads served by Google AdSense. Google and its partners are third-party vendors that may use cookies, web beacons or similar technologies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and other sites on the Internet.",
+          "When you first visit, we ask whether you allow advertising cookies. Until you choose \u201cAllow\u201d, Google is told not to use advertising cookies or personalised advertising on your visit (Google Consent Mode); ads may still appear, but they are not personalised. You can change your choice at any time with the \u201cAd choices\u201d link in the footer. Your choice is stored only in your browser.",
+          "You can opt out of personalised advertising from Google at https://adssettings.google.com, and learn how Google uses information from sites that use its services at https://policies.google.com/technologies/ads. You can also opt out of some third-party vendors' use of cookies for personalised advertising at https://www.aboutads.info/choices or https://youradchoices.ca.",
+          "The website itself uses no analytics or tracking cookies. The administrator sign-in uses one strictly necessary session cookie, only for site administrators.",
         ],
       },
       {

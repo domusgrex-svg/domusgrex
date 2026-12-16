@@ -51,6 +51,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": { target: `http://127.0.0.1:${BACKEND_PORT}`, changeOrigin: false },
+      "/blog": { target: `http://127.0.0.1:${BACKEND_PORT}`, changeOrigin: false },
+      "/site": { target: `http://127.0.0.1:${BACKEND_PORT}`, changeOrigin: false },
     },
   },
   preview: {

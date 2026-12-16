@@ -1,7 +1,6 @@
 """SQLAlchemy models for the DomusGrex API.
 
-Every table is namespaced with the ``dg_`` prefix so the shared Neon project can
-hold other schemas without collisions. No table is ever dropped or truncated by
+Every table is namespaced with the ``dg_`` prefix. No table is ever dropped or truncated by
 application code.
 """
 
@@ -90,7 +89,7 @@ class ContactSubmission(Base):
 
 
 class AdminAccess(Base):
-    """Explicit administrator allowlist keyed by managed-auth email."""
+    """Explicit administrator allowlist keyed by email."""
 
     __tablename__ = "dg_admin_access"
 
@@ -103,6 +102,32 @@ class AdminAccess(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
     )
+
+
+class AdminCredential(Base):
+    """Password for an administrator email (scrypt, see backend/local_auth.py)."""
+
+    __tablename__ = "dg_admin_credentials"
+
+    email: Mapped[str] = mapped_column(String(320), primary_key=True)
+    name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    password_hash: Mapped[str] = mapped_column(String(300), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )
+
+
+class AdminSession(Base):
+    """Signed-in admin sessions; only the SHA-256 of the cookie token is stored."""
+
+    __tablename__ = "dg_admin_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    __table_args__ = (Index("ix_dg_admin_sessions_email", "email"),)
 
 
 class RateLimit(Base):

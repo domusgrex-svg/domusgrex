@@ -5,9 +5,10 @@ Design notes
 * No database work happens at import time. The schema is created and the engine
   disposed inside the app lifespan, and every dependency resolves the engine
   from ``app.state`` so tests can swap in an isolated in-memory SQLite database.
-* Authentication is managed Neon Auth only: same-origin proxy under
-  ``/api/neon-auth/*`` plus server-side session validation. Authorization is an
-  explicit email allowlist in ``dg_admin_access``.
+* Authentication is built in (backend/local_auth.py: email + password, HttpOnly
+  session cookie). Authorization is an explicit email allowlist in ``dg_admin_access``.
+* Public pages get their title, description, canonical and structured data from
+  the server (backend/site.py), which also serves the blog, sitemap, RSS and robots.txt.
 * All tables are ``dg_``-namespaced; nothing is ever dropped or truncated.
 """
 
@@ -20,6 +21,8 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import re
+
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import ValidationError
@@ -28,8 +31,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
 
-from backend.auth import ManagedSessionResolver, SessionUser, get_session_user, require_admin
-from backend.auth_proxy import build_auth_proxy_router
+from backend import site
+from backend.auth import SessionUser, require_admin
+from backend.local_auth import LocalSessionResolver, build_local_auth_router
 from backend.db import Database
 from backend.models import ContactSubmission
 from backend.schemas import VALID_CATEGORIES, VALID_PLATFORMS, ContactInput
@@ -43,20 +47,6 @@ from backend.security import (
 from backend.settings import Settings, load_settings
 
 logger = logging.getLogger("domusgrex.api")
-
-# Client-side routes that must serve the SPA shell (see frontend router).
-SPA_ROUTES = (
-    "/",
-    "/platforms",
-    "/about",
-    "/contact",
-    "/privacy",
-    "/terms",
-    "/accessibility",
-    "/admin",
-    "/admin/login",
-)
-SPA_ROUTE_PREFIXES = ("/platforms/",)
 
 
 def _now() -> datetime:
@@ -165,16 +155,11 @@ def build_api_router(settings: Settings) -> APIRouter:
         logger.info("Contact submission stored: category=%s", payload.category)
         return {"ok": True}
 
-    # -- managed auth ----------------------------------------------------
+    # -- admin session ----------------------------------------------------
 
     @router.get("/auth/me")
     async def auth_me(user: SessionUser = Depends(require_admin)):
         return {"user": {"id": user.id, "email": user.email, "name": user.name}}
-
-    @router.post("/auth/logout")
-    async def auth_logout(user: SessionUser = Depends(get_session_user)):
-        # The managed SDK clears its own cookies; this is a compatibility endpoint.
-        return {"ok": True}
 
     # -- admin -----------------------------------------------------------
 
@@ -273,17 +258,15 @@ def _content_type(path: Path) -> str:
     return _CONTENT_TYPES.get(path.suffix.lower()) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
 
 
-def _is_spa_route(path: str) -> bool:
-    if path in SPA_ROUTES:
-        return True
-    return any(path.startswith(prefix) for prefix in SPA_ROUTE_PREFIXES)
+_HASHED_ASSET = re.compile(r"^assets/.+-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?)$")
 
 
 def mount_static(app: FastAPI, dist: Path) -> None:
-    """Serve the built SPA with a known-route fallback, after API routes.
+    """Serve the built SPA after the API and site routes.
 
-    Unknown ``/api`` paths and missing asset files stay real 404s instead of
-    being masked by an SPA shell response.
+    Page routes get the SPA shell with server-written SEO tags (backend/site.py):
+    known pages answer 200, anything else the SPA's not-found screen with a real
+    404. Unknown ``/api`` paths and missing asset files stay plain 404s.
     """
     dist = Path(dist)
     index_file = dist / "index.html"
@@ -298,27 +281,17 @@ def mount_static(app: FastAPI, dist: Path) -> None:
             candidate = (root / full_path).resolve()
             if candidate == root or not candidate.is_relative_to(root):
                 return JSONResponse({"detail": "Not found"}, status_code=404)
-            if candidate.is_file():
-                return FileResponse(
-                    candidate,
-                    media_type=_content_type(candidate),
-                    headers={"Cache-Control": "public, max-age=3600"},
-                )
+            if candidate.is_file() and candidate.name != "index.html":
+                cache = ("public, max-age=31536000, immutable" if _HASHED_ASSET.match(full_path)
+                         else "public, max-age=3600")
+                return FileResponse(candidate, media_type=_content_type(candidate), headers={"Cache-Control": cache})
 
-        if not index_file.is_file():
+        if "." in Path(full_path).name:
+            return JSONResponse({"detail": "Not found"}, status_code=404)
+        page = site.spa_page(f"/{full_path}", dist)
+        if page is None:
             return JSONResponse({"detail": "Frontend build not found."}, status_code=404)
-
-        route = f"/{full_path}".rstrip("/") or "/"
-        if _is_spa_route(route):
-            return FileResponse(
-                index_file,
-                media_type="text/html; charset=utf-8",
-                headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
-            )
-        if "." not in Path(full_path).name:
-            return FileResponse(index_file, status_code=404, media_type="text/html; charset=utf-8",
-                                headers={"Cache-Control": "no-store"})
-        return JSONResponse({"detail": "Not found"}, status_code=404)
+        return page
 
 
 # ---------------------------------------------------------------- app
@@ -367,7 +340,7 @@ def create_app(
     app.state.settings = settings
     app.state.database = None
     app.state.owns_database = False
-    app.state.session_resolver = session_resolver or ManagedSessionResolver(settings)
+    app.state.session_resolver = session_resolver or LocalSessionResolver()
 
     @app.middleware("http")
     async def harden(request: Request, call_next):
@@ -398,8 +371,18 @@ def create_app(
 
     app.include_router(build_health_router())
     app.include_router(build_api_router(settings))
-    app.include_router(build_auth_proxy_router(settings.neon_auth_url))
+    app.include_router(build_local_auth_router(settings))
+    app.include_router(site.router)
     mount_static(app, dist)
+
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(request: Request, exc: HTTPException):
+        # Blog 404s show the site's not-found page; API errors stay JSON.
+        if exc.status_code == 404 and not request.url.path.startswith("/api"):
+            page = site.spa_page(request.url.path, dist)
+            if page is not None:
+                return page
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
     origins = list(settings.trusted_origins)
     if origins:

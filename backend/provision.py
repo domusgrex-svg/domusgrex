@@ -4,6 +4,7 @@ There is deliberately no HTTP endpoint that grants administrator access. The
 owner is provisioned by an operator command with the email supplied explicitly:
 
     python -m backend.provision grant --email owner@example.com
+    python -m backend.provision set-password --email owner@example.com   # password on stdin
 
 The callable below is the supported contract for an in-process caller, e.g. a
 root startup hook that already has the owner email from configuration:
@@ -29,8 +30,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.db import Database
-from backend.models import AdminAccess
-from backend.settings import DIRECT_URL_ENV, Settings, load_settings
+from backend.models import AdminAccess, AdminCredential
+from backend.settings import Settings, load_settings
 
 logger = logging.getLogger("domusgrex.provision")
 
@@ -62,6 +63,30 @@ def grant_admin(session: Session, email: str, *, user_id: str | None = None, not
     return row
 
 
+def set_password(session: Session, email: str, password: str, *, name: str | None = None) -> None:
+    """Allowlist the email (if needed) and set its sign-in password. Ends its other sessions."""
+    from sqlalchemy import delete
+
+    from backend.local_auth import hash_password, password_problem
+    from backend.models import AdminSession
+
+    problem = password_problem(password)
+    if problem:
+        raise ValueError(problem)
+    normalized = normalize_email(email)
+    grant_admin(session, normalized)
+    cred = session.get(AdminCredential, normalized)
+    if cred is None:
+        cred = AdminCredential(email=normalized, password_hash=hash_password(password), name=name)
+        session.add(cred)
+    else:
+        cred.password_hash = hash_password(password)
+        cred.name = name or cred.name
+        cred.updated_at = datetime.now(timezone.utc)
+    session.execute(delete(AdminSession).where(AdminSession.email == normalized))
+    session.commit()
+
+
 def revoke_admin(session: Session, email: str) -> bool:
     row = session.execute(
         select(AdminAccess).where(AdminAccess.email == normalize_email(email))
@@ -91,7 +116,7 @@ def list_admins(session: Session) -> list[dict]:
 def _database_from_settings(settings: Settings, use_direct: bool) -> Database:
     url = settings.direct_url if use_direct and settings.direct_url else settings.database_url
     if not url:
-        raise SystemExit(f"No database URL configured ({DIRECT_URL_ENV} or pooled URL).")
+        raise SystemExit("No database URL configured (DATABASE_URL).")
     return Database(url)
 
 
@@ -108,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     revoke = sub.add_parser("revoke", help="deactivate an administrator email")
     revoke.add_argument("--email", required=True)
     revoke.add_argument("--direct", action="store_true")
+
+    setpw = sub.add_parser("set-password", help="set an admin's sign-in password (read from stdin)")
+    setpw.add_argument("--email", required=True)
+    setpw.add_argument("--name", default=None)
 
     listing = sub.add_parser("list", help="list allowlisted administrators")
 
@@ -136,6 +165,14 @@ def main(argv: list[str] | None = None) -> int:
                     parser.error("grant requires --email (or DOMUSGREX_ADMIN_EMAIL)")
                 row = grant_admin(session, args.email, user_id=args.user_id, note=args.note)
                 logger.info("administrator allowlisted: %s", row.email)
+            elif args.command == "set-password":
+                password = sys.stdin.readline().rstrip("\r\n")
+                try:
+                    set_password(session, args.email, password, name=args.name)
+                except ValueError as exc:
+                    logger.error("password not set: %s", exc)
+                    return 2
+                logger.info("password set for %s (other sessions signed out)", normalize_email(args.email))
             elif args.command == "revoke":
                 ok = revoke_admin(session, args.email)
                 logger.info("administrator %s: %s", args.email, "revoked" if ok else "not present")

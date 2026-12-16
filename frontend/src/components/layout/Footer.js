@@ -32,6 +32,7 @@ export default function Footer() {
               {[
                 { to: "/", label: "Home" },
                 { to: "/platforms", label: "Our Platforms" },
+                { to: "/blog", label: "Blog" },
                 { to: "/about", label: "About" },
                 { to: "/contact", label: "Contact" },
               ].map((l) => (
@@ -83,6 +84,16 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a
+                  href="#ad-choices"
+                  data-ad-choices=""
+                  data-testid="footer-ad-choices-link"
+                  className="inline-flex min-h-[32px] items-center text-sm text-white/65 transition-colors hover:text-white"
+                >
+                  Ad choices
+                </a>
+              </li>
             </ul>
             <p className="mt-6 max-w-[26ch] text-xs leading-relaxed text-white/65">
               Legal pages are drafts pending legal review. Social links will appear here as official channels are maintained.
@@ -91,7 +102,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/15 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p data-testid="footer-copyright">© 2026 domusgrex.ltd. All rights reserved.</p>
+          <p data-testid="footer-copyright">© {new Date().getFullYear()} domusgrex.ltd. All rights reserved.</p>
           <p>Canada · Technology, Media &amp; Business Solutions</p>
         </div>
       </div>

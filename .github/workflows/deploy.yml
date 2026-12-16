@@ -1,0 +1,69 @@
+name: Deploy
+
+# Every push to main goes live on the Contabo VPS (scripts/deploy-vps.sh): the server first runs the whole
+# test suite in the production image against a throwaway PostgreSQL, and deploys only if it passes.
+# New blog posts (content/blog/*.md) arrive this way, pushed daily by the content routine.
+# SEO reports, marketing notes and docs alone don't trigger a deploy.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "marketing/seo/reports/**"
+      - "marketing/seo/kpi-log.csv"
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the snapshot step below commits refreshed page copies
+
+concurrency:
+  group: deploy-domusgrex
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VPS_IP: ${{ secrets.VPS_IP }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Content checks (fast fail before touching the server)
+        run: |
+          pip install --quiet uv
+          uv sync --frozen --quiet
+          uv run pytest -q -p no:cacheprovider tests/test_site.py -W ignore::DeprecationWarning
+      - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          [ -n "$VPS_SSH_KEY" ] && [ -n "$VPS_IP" ] || { echo "::error::Secrets VPS_SSH_KEY and VPS_IP are not set"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Deploy (tests on the server, then build and restart)
+        run: VPS_KEY=~/.ssh/deploy_key bash scripts/deploy-vps.sh
+      - name: Smoke test
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@$VPS_IP" 'curl -fsS http://127.0.0.1:8094/api/health && curl -fsS -o /dev/null -w "sitemap %{http_code}\n" http://127.0.0.1:8094/sitemap.xml'
+      - name: Refresh saved page copies (content/prerender) if the public pages changed
+        run: |
+          # Only once domusgrex.ltd is served by this app (before the DNS switch it is the old host).
+          if ! curl -fsS https://domusgrex.ltd/ | grep -q '/site/consent.js'; then
+            echo "domusgrex.ltd is not served by the new server yet: snapshots skipped."; exit 0
+          fi
+          uv run --with playwright python -m playwright install --with-deps chromium >/dev/null
+          uv run --with playwright python scripts/prerender.py https://domusgrex.ltd || { echo "::warning::page snapshots not refreshed"; exit 0; }
+          if [ -n "$(git status --porcelain content/prerender)" ]; then
+            git config user.name "domusgrex-deploy-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/prerender
+            git commit -m "Refresh saved page copies after deploy"
+            git pull --rebase --quiet origin main
+            git push origin HEAD:main
+            # pushes made with the workflow token don't start workflows: deploy the new copies now
+            SKIP_TESTS=1 VPS_KEY=~/.ssh/deploy_key bash scripts/deploy-vps.sh
+          else
+            echo "Saved page copies are current."
+          fi

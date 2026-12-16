@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { authClient, authErrorMessage, fetchCurrentAdmin } from "@/lib/auth";
+import { authErrorMessage, fetchCurrentAdmin, signIn } from "@/lib/auth";
 import { usePageMeta } from "@/lib/seo";
 
 export default function AdminLogin() {
@@ -16,8 +16,7 @@ export default function AdminLogin() {
     setError("");
     setBusy(true);
     try {
-      const result = await authClient.signIn.email({ email: email.trim(), password });
-      if (result?.error) throw result.error;
+      await signIn(email.trim(), password);
       await fetchCurrentAdmin();
       navigate("/admin", { replace: true });
     } catch (err) {

@@ -1,0 +1,61 @@
+# domusgrex.ltd on the shared Contabo VPS. Lives at /opt/domusgrex; deploy/.env there holds the secrets.
+# Public traffic arrives through the grexplayz Caddy container over the shared "edge" network (deploy/domusgrex.caddy).
+name: domusgrex
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: domusgrex
+      POSTGRES_USER: domusgrex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U domusgrex -d domusgrex"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  app:
+    build: { context: .. }
+    image: domusgrex:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://domusgrex:${POSTGRES_PASSWORD}@db:5432/domusgrex
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:8094:8000"]
+    networks:
+      default: {}
+      edge: { aliases: [domusgrex-app] }
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/domusgrex-$$(date +%Y%m%d-%H%M).sql.gz
+          pg_dump -h db -U domusgrex domusgrex | gzip > "$$f.tmp" && mv "$$f.tmp" "$$f"
+          find /backups -name 'domusgrex-*.sql.gz' -mtime +14 -delete
+          sleep 86400
+        done
+    logging: { driver: json-file, options: { max-size: "5m", max-file: "2" } }
+
+volumes:
+  pgdata:
+
+networks:
+  edge:
+    external: true

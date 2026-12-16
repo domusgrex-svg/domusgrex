@@ -34,6 +34,15 @@ function useSmoothScroll() {
   }, []);
 }
 
+// The blog is rendered by the server (backend/site.py): leave the SPA with a real page load.
+function ServerPage() {
+  const location = useLocation();
+  useEffect(() => {
+    window.location.replace(location.pathname + location.search + location.hash);
+  }, [location]);
+  return null;
+}
+
 function SiteShell() {
   useSmoothScroll();
   const location = useLocation();
@@ -71,6 +80,8 @@ function App() {
       <ScrollToTop />
       <Preloader />
       <Routes>
+        <Route path="/blog" element={<ServerPage />} />
+        <Route path="/blog/*" element={<ServerPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="*" element={<SiteShell />} />
