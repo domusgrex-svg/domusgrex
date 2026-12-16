@@ -271,7 +271,7 @@ def mount_static(app: FastAPI, dist: Path) -> None:
     dist = Path(dist)
     index_file = dist / "index.html"
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def spa_fallback(full_path: str):
         if full_path.startswith("api/") or full_path == "api":
             return JSONResponse({"detail": "Not found"}, status_code=404)

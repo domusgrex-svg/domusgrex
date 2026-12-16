@@ -650,32 +650,32 @@ def robots_txt() -> str:
 router = APIRouter()
 
 
-@router.get("/robots.txt", include_in_schema=False)
+@router.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
 def robots():
     return PlainTextResponse(robots_txt(), headers={"Cache-Control": "public, max-age=3600"})
 
 
-@router.get("/sitemap.xml", include_in_schema=False)
+@router.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap():
     return Response(sitemap_xml(), media_type="application/xml", headers={"Cache-Control": "public, max-age=900"})
 
 
-@router.get("/blog/feed.xml", include_in_schema=False)
+@router.api_route("/blog/feed.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def feed():
     return Response(rss_xml(), media_type="application/rss+xml", headers={"Cache-Control": "public, max-age=900"})
 
 
-@router.get("/blog", include_in_schema=False)
+@router.api_route("/blog", methods=["GET", "HEAD"], include_in_schema=False)
 def blog():
     return blog_index(1)
 
 
-@router.get("/blog/", include_in_schema=False)
+@router.api_route("/blog/", methods=["GET", "HEAD"], include_in_schema=False)
 def blog_slash():
     return RedirectResponse("/blog", status_code=301)
 
 
-@router.get("/blog/page/{n}", include_in_schema=False)
+@router.api_route("/blog/page/{n}", methods=["GET", "HEAD"], include_in_schema=False)
 def blog_page(n: str):
     if not n.isdigit():
         raise HTTPException(404)
@@ -684,14 +684,14 @@ def blog_page(n: str):
     return blog_index(int(n))
 
 
-@router.get("/blog/{slug}", include_in_schema=False)
+@router.api_route("/blog/{slug}", methods=["GET", "HEAD"], include_in_schema=False)
 def blog_article(slug: str):
     if slug != slug.lower() and find_post(slug.lower()):
         return RedirectResponse(f"/blog/{slug.lower()}", status_code=301)
     return blog_post(slug)
 
 
-@router.get("/blog/{slug}/", include_in_schema=False)
+@router.api_route("/blog/{slug}/", methods=["GET", "HEAD"], include_in_schema=False)
 def blog_article_slash(slug: str):
     if find_post(slug):
         return RedirectResponse(f"/blog/{slug}", status_code=301)

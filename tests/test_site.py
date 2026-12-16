@@ -64,7 +64,7 @@ def test_home_has_server_written_seo_and_ads(web):
     assert "adsbygoogle.js?client=ca-pub-1484749824320611" in h
     assert 'name="google-adsense-account"' in h
     assert '"@type": "Organization"' in h
-    assert "<h1>" in h  # crawler-readable content inside #root
+    assert "<h1" in h  # crawler-readable content inside #root
 
 
 @pytest.mark.parametrize("path", [p for p in site.PAGES if p != "/blog"])
@@ -133,6 +133,14 @@ def test_robots_and_sitemap(web):
         if p.date > site.today():
             assert p.url not in sm.text
     assert "/admin" not in sm.text
+
+
+def test_head_requests_work_for_crawlers(web):
+    # Crawlers and uptime checkers send HEAD; a 405 here looks like a broken page.
+    for path in ("/sitemap.xml", "/robots.txt", "/blog/feed.xml", "/blog", PUBLISHED[0].url, "/", "/about"):
+        r = web.head(path)
+        assert r.status_code == 200, path
+    assert web.head("/no-such-page").status_code == 404
 
 
 def test_rss_feed(web):
