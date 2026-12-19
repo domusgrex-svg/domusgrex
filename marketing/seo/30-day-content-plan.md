@@ -80,7 +80,7 @@ writes `content/blog/<slug>.md` with `date:` = that row's date, and sets the row
 | 1 | 2026-12-16 | Published | `networking-event-contact-sharing` | How to Swap Contact Details at Networking Events (Without Losing Them) | networking event follow up | A | What's the fastest way to exchange details and actually follow up? |
 | 2 | 2026-12-17 | Published | `questions-to-ask-cleaning-service` | 15 Questions to Ask Before Hiring a Cleaning Service | questions to ask a cleaning service | B | How do I pick a reliable cleaner for my home or office? |
 | 3 | 2026-12-18 | Published | `new-employee-onboarding-checklist` | New Employee Onboarding Checklist: Day 1, Week 1, Month 1 | new employee onboarding checklist | C | What should a new hire's first month look like? |
-| 4 | 2026-12-19 | To write | `sales-pipeline-stages` | Sales Pipeline Stages Explained for Service Businesses | sales pipeline stages | F | Which stages should my pipeline have? |
+| 4 | 2026-12-19 | Published | `sales-pipeline-stages` | Sales Pipeline Stages Explained for Service Businesses | sales pipeline stages | F | Which stages should my pipeline have? |
 | 5 | 2026-12-20 | To write | `privacy-policy-small-business-website` | How to Write a Privacy Policy for a Small Business Website | privacy policy for small business website | H | What has to be in my website's privacy policy? |
 | 6 | 2026-12-21 | To write | `new-year-learning-goals` | New Year Learning Goals: A 30-Day Plan You'll Actually Keep | new year learning goals | D | How do I stick to a learning resolution? |
 | 7 | 2026-12-22 | To write | `lead-follow-up-email` | How to Write a Lead Follow-Up Email That Gets a Reply | lead follow up email | F | What should I send after a quote or inquiry? (CASL-safe) |
