@@ -36,7 +36,7 @@ You can also weight holidays. A shift on December 25 is generally harder to staf
 
 ### Protect the people who always say yes
 
-Volunteers are a gift, but if the same person covers every holiday, you are building a problem. Cap volunteering at an agreed level, such as no more than two big holidays in a row, and make sure that person is guaranteed a real break at another time.
+Volunteers are a gift, but if the same person covers every holiday, you are building a problem. Cap volunteering at an agreed level, such as no more than two big holidays in a row, and make sure that person gets a real break at another time.
 
 ## Worked example: six people, three holiday shifts
 
