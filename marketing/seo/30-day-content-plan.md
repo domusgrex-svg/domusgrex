@@ -84,7 +84,7 @@ writes `content/blog/<slug>.md` with `date:` = that row's date, and sets the row
 | 5 | 2026-12-20 | Published | `privacy-policy-small-business-website` | How to Write a Privacy Policy for a Small Business Website | privacy policy for small business website | H | What has to be in my website's privacy policy? |
 | 6 | 2026-12-21 | Published | `new-year-learning-goals` | New Year Learning Goals: A 30-Day Plan You'll Actually Keep | new year learning goals | D | How do I stick to a learning resolution? |
 | 7 | 2026-12-22 | Published | `lead-follow-up-email` | How to Write a Lead Follow-Up Email That Gets a Reply | lead follow up email | F | What should I send after a quote or inquiry? (CASL-safe) |
-| 8 | 2026-12-23 | To write | `holiday-shift-scheduling-small-team` | Holiday Shift Scheduling for Small Teams: A Fair Rotation | holiday shift scheduling | E | How do I split holiday shifts fairly? |
+| 8 | 2026-12-23 | Published | `holiday-shift-scheduling-small-team` | Holiday Shift Scheduling for Small Teams: A Fair Rotation | holiday shift scheduling | E | How do I split holiday shifts fairly? |
 | 9 | 2026-12-24 | To write | `copyright-basics-canadian-creators` | Copyright Basics for Canadian Writers and Creators | copyright canada writers | G | Do I own what I post, and how long does copyright last? |
 | 10 | 2026-12-25 | To write | `professional-email-signature` | How to Set Up a Professional Email Signature | professional email signature | A | What belongs in an email signature? |
 | 11 | 2026-12-26 | To write | `start-local-service-business-canada` | How to Start a Local Service Business in Canada: First Steps | start a service business canada | B | What do I need to register and set up? (link CRA business number and GST/HST pages) |
