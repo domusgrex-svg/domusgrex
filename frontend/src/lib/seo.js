@@ -29,7 +29,9 @@ export function usePageMeta(title, description) {
   const { pathname } = useLocation();
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
-    const { pages = {}, base = SITE.domain } = serverPages();
+    const { pages = {}, base = SITE.domain, noAds = [] } = serverPages();
+    // Forms and legal text carry no ads: pause requests there, also when reached from inside the app.
+    if (window.adsbygoogle) window.adsbygoogle.pauseAdRequests = noAds.includes(path) ? 1 : 0;
     const known = pages[path];
     const fullTitle = known?.title || (title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.headline}`);
     const desc = known?.description || description || SITE.tagline;

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PLATFORMS } from "@/data/platforms";
 import { PlatformMark } from "@/components/StatusBadge";
+import HomeGuide from "@/components/HomeGuide";
 import { usePageMeta } from "@/lib/seo";
 
 function PlatformLink({ platform, landingRef, onSelect }) {
@@ -65,6 +66,7 @@ export default function Home() {
   );
 
   return (
+    <>
     <section ref={landingRef} className="home-landing" data-testid="hero-section">
       <div className="home-landing__hero" aria-live="polite">
         {activePlatform ? (
@@ -125,5 +127,7 @@ export default function Home() {
         </div>
       </nav>
     </section>
+    <HomeGuide />
+    </>
   );
 }

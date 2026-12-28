@@ -75,6 +75,15 @@ def test_every_public_page_is_200_with_its_own_title(web, path):
     assert f'<link rel="canonical" href="https://domusgrex.ltd{path}">' in r.text
 
 
+def test_forms_and_legal_pages_carry_no_ad_code(web):
+    for path in site.NO_ADS:
+        r = web.get(path)
+        assert r.status_code == 200 and 'name="google-adsense-account"' in r.text, path
+        assert "adsbygoogle.js" not in r.text, path
+    for path in ("/", "/about", "/platforms", "/platforms/myprofile"):
+        assert "adsbygoogle.js" in web.get(path).text, path
+
+
 def test_admin_is_noindex_without_ad_code(web):
     for path in ("/admin", "/admin/login"):
         r = web.get(path)

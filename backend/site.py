@@ -120,6 +120,8 @@ H1 = {"/": "Practical technology for people and businesses", "/platforms": "Our 
 NAV_LINKS = [("/", "Home"), ("/platforms", "Our Platforms"), ("/blog", "Blog"), ("/about", "About"),
              ("/contact", "Contact")]
 LEGAL_LINKS = [("/privacy", "Privacy Policy"), ("/terms", "Terms of Use"), ("/accessibility", "Accessibility")]
+# Real pages that are a form or legal text, not articles: no ad code (AdSense "low value content").
+NO_ADS = ("/contact", "/privacy", "/terms", "/accessibility")
 PRIVATE_SPA = {"/admin": "Admin", "/admin/login": "Admin sign in"}
 
 
@@ -185,7 +187,7 @@ def ads_head(serve_ads: bool = True) -> str:
     """AdSense verification tag on every page; the ad code itself only where ads may run.
 
     serve_ads is True only for indexable 200 pages with publisher content (the public site and
-    the blog). Error pages and the admin screens get no ad code. Consent Mode: no advertising
+    the blog). Error pages, the admin screens and NO_ADS pages get no ad code. Consent Mode: no advertising
     cookies and no personalised ads until the visitor allows them (frontend/public/site/consent.js)."""
     verify = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">'
     if not serve_ads:
@@ -284,9 +286,9 @@ def spa_page(path: str, dist: Path | None = None) -> HTMLResponse | None:
         return None
     status, meta, indexable = spa_status(path)
     p = "/" + path.strip("/") if path.strip("/") else "/"
-    extra = [ads_head(serve_ads=indexable and status == 200),
+    extra = [ads_head(serve_ads=indexable and status == 200 and p not in NO_ADS),
              '<script id="seo-pages" type="application/json">'
-             + json.dumps({"pages": PAGES, "brand": BRAND, "base": site_url()}).replace("</", "<\\/") + "</script>"]
+             + json.dumps({"pages": PAGES, "brand": BRAND, "base": site_url(), "noAds": NO_ADS}).replace("</", "<\\/") + "</script>"]
     if indexable:
         extra.append(CONSENT_SCRIPT)
     if p == "/":
