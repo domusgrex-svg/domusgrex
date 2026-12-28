@@ -1,5 +1,5 @@
 ---
-title: PIPEDA Basics: What Canadian Small Businesses Must Do With Customer Data
+title: PIPEDA Small Business Basics: Handling Customer Data
 description: Does PIPEDA apply to your business? The 10 fair information principles in plain language, breach reporting rules, and a practical privacy checklist.
 date: 2026-12-15
 tags: Privacy, Compliance, Small business
