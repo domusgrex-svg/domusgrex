@@ -1,0 +1,31 @@
+name: SEO check, all sites
+
+# Every other day: checks all eight websites and commits marketing/seo/reports/all-sites/<date>.md here.
+# The cloud scheduled task "SEO review: all sites" reads that report the same evening and fixes what it safely can.
+# "*/2" means odd dates, so after a 31-day month it also runs on two days in a row (31st and 1st).
+on:
+  schedule:
+    - cron: "0 17 */2 * *" # 17:00 UTC = noon Toronto (EST); GitHub can start it some hours late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-all-sites
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every site and commit the report
+        run: |
+          git config user.name "domusgrex-seo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/seo-all-sites.mjs --commit
